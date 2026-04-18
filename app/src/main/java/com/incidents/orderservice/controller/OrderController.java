@@ -1,5 +1,6 @@
 package com.incidents.orderservice.controller;
 
+import com.incidents.orderservice.config.MdcContextFilter;
 import com.incidents.orderservice.entity.Order;
 import com.incidents.orderservice.service.OrderService;
 import com.incidents.orderservice.service.ReportService;
@@ -54,6 +55,10 @@ public class OrderController {
 
     @GetMapping("/health")
     public Map<String, String> health() {
-        return Map.of("status", "UP", "service", "order-service");
+        return Map.of(
+                "status", "UP",
+                "service", "order-service",
+                "threadContextSize", String.valueOf(MdcContextFilter.getContextSize())
+        );
     }
 }
