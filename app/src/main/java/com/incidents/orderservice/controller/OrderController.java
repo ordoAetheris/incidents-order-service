@@ -2,6 +2,7 @@ package com.incidents.orderservice.controller;
 
 import com.incidents.orderservice.entity.Order;
 import com.incidents.orderservice.service.OrderService;
+import com.incidents.orderservice.service.PaymentService;
 import com.incidents.orderservice.service.ReportService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +17,12 @@ public class OrderController {
 
     private final OrderService orderService;
     private final ReportService reportService;
+    private final PaymentService paymentService;
 
-    public OrderController(OrderService orderService, ReportService reportService) {
+    public OrderController(OrderService orderService, ReportService reportService, PaymentService paymentService) {
         this.orderService = orderService;
         this.reportService = reportService;
+        this.paymentService = paymentService;
     }
 
     @PostMapping("/orders")
@@ -50,6 +53,12 @@ public class OrderController {
     @GetMapping("/reports/users")
     public List<Map<String, Object>> userReport() {
         return reportService.generateUserReport();
+    }
+
+    @PostMapping("/orders/{id}/pay")
+    public Map<String, Object> payOrder(@PathVariable Long id) {
+        boolean success = paymentService.processPayment(id, 0);
+        return Map.of("orderId", id, "paid", success);
     }
 
     @GetMapping("/health")
