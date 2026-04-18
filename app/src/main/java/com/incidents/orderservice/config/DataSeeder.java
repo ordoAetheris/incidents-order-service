@@ -36,26 +36,26 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        log.info("Seeding initial data...");
+        log.info("Seeding data for N+1 incident (500 users, 5000 orders)...");
 
-        User alice = userRepository.save(new User("Alice Johnson", "alice@example.com"));
-        User bob = userRepository.save(new User("Bob Smith", "bob@example.com"));
-        User charlie = userRepository.save(new User("Charlie Brown", "charlie@example.com"));
-        User diana = userRepository.save(new User("Diana Prince", "diana@example.com"));
-        User eve = userRepository.save(new User("Eve Wilson", "eve@example.com"));
+        String[] products = {"Laptop", "Phone", "Tablet", "Monitor", "Keyboard",
+                "Mouse", "Headphones", "Camera", "Speaker", "Watch"};
 
         productRepository.save(new Product("Laptop Pro", "electronics", new BigDecimal("1299.99"), 50));
         productRepository.save(new Product("Wireless Mouse", "electronics", new BigDecimal("29.99"), 200));
-        productRepository.save(new Product("Java Book", "books", new BigDecimal("49.99"), 100));
-        productRepository.save(new Product("Standing Desk", "furniture", new BigDecimal("599.99"), 30));
-        productRepository.save(new Product("Monitor 27\"", "electronics", new BigDecimal("399.99"), 75));
 
-        orderRepository.save(new Order(alice, "Laptop Pro", new BigDecimal("1299.99")));
-        orderRepository.save(new Order(alice, "Wireless Mouse", new BigDecimal("29.99")));
-        orderRepository.save(new Order(bob, "Java Book", new BigDecimal("49.99")));
-        orderRepository.save(new Order(charlie, "Standing Desk", new BigDecimal("599.99")));
-        orderRepository.save(new Order(diana, "Monitor 27\"", new BigDecimal("399.99")));
+        // BUG enabler: 500 users × 10 orders each = 5000 orders
+        // ReportService.generateUserReport() does: findAll users → for each user → findByUserId
+        // = 1 query (users) + 500 queries (orders per user) = 501 queries per report call!
+        for (int i = 1; i <= 500; i++) {
+            User user = userRepository.save(new User("User-" + i, "user" + i + "@example.com"));
+            for (int j = 0; j < 10; j++) {
+                String product = products[j % products.length];
+                BigDecimal amount = BigDecimal.valueOf(10 + (i * j) % 990);
+                orderRepository.save(new Order(user, product, amount));
+            }
+        }
 
-        log.info("Seeded 5 users, 5 products, 5 orders");
+        log.info("Seeded 500 users, 5000 orders. Report endpoint will be SLOW (N+1).");
     }
 }

@@ -42,4 +42,4 @@ logging:
   level:
     root: INFO
     com.incidents: DEBUG
-    org.hibernate.SQL: WARN
+    org.hibernate.SQL: DEBUG
