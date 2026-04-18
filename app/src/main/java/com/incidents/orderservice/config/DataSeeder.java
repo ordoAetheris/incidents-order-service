@@ -12,7 +12,9 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
+import java.sql.Connection;
 
 @Component
 public class DataSeeder implements ApplicationRunner {
@@ -22,11 +24,13 @@ public class DataSeeder implements ApplicationRunner {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final DataSource dataSource;
 
-    public DataSeeder(UserRepository userRepository, ProductRepository productRepository, OrderRepository orderRepository) {
+    public DataSeeder(UserRepository userRepository, ProductRepository productRepository, OrderRepository orderRepository, DataSource dataSource) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
+        this.dataSource = dataSource;
     }
 
     @Override
@@ -37,6 +41,15 @@ public class DataSeeder implements ApplicationRunner {
         }
 
         log.info("Seeding initial data...");
+
+        // Create audit_log table for AuditService
+        try (Connection conn = dataSource.getConnection()) {
+            conn.createStatement().execute(
+                "CREATE TABLE IF NOT EXISTS audit_log (id BIGSERIAL PRIMARY KEY, action VARCHAR(255), details TEXT, created_at TIMESTAMP DEFAULT NOW())");
+            log.info("Created audit_log table");
+        } catch (Exception e) {
+            log.warn("Could not create audit_log: {}", e.getMessage());
+        }
 
         User alice = userRepository.save(new User("Alice Johnson", "alice@example.com"));
         User bob = userRepository.save(new User("Bob Smith", "bob@example.com"));
