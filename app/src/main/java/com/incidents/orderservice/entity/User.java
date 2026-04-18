@@ -17,7 +17,8 @@ public class User {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
+    // BUG: unique=true removed → no automatic index on email → seq scan!
+    @Column(nullable = false)
     private String email;
 
     @Column(name = "created_at")

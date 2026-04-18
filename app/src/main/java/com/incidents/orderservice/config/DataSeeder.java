@@ -36,26 +36,19 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        log.info("Seeding initial data...");
-
-        User alice = userRepository.save(new User("Alice Johnson", "alice@example.com"));
-        User bob = userRepository.save(new User("Bob Smith", "bob@example.com"));
-        User charlie = userRepository.save(new User("Charlie Brown", "charlie@example.com"));
-        User diana = userRepository.save(new User("Diana Prince", "diana@example.com"));
-        User eve = userRepository.save(new User("Eve Wilson", "eve@example.com"));
+        log.info("Seeding 50K users for missing-index incident...");
 
         productRepository.save(new Product("Laptop Pro", "electronics", new BigDecimal("1299.99"), 50));
-        productRepository.save(new Product("Wireless Mouse", "electronics", new BigDecimal("29.99"), 200));
-        productRepository.save(new Product("Java Book", "books", new BigDecimal("49.99"), 100));
-        productRepository.save(new Product("Standing Desk", "furniture", new BigDecimal("599.99"), 30));
-        productRepository.save(new Product("Monitor 27\"", "electronics", new BigDecimal("399.99"), 75));
 
-        orderRepository.save(new Order(alice, "Laptop Pro", new BigDecimal("1299.99")));
-        orderRepository.save(new Order(alice, "Wireless Mouse", new BigDecimal("29.99")));
-        orderRepository.save(new Order(bob, "Java Book", new BigDecimal("49.99")));
-        orderRepository.save(new Order(charlie, "Standing Desk", new BigDecimal("599.99")));
-        orderRepository.save(new Order(diana, "Monitor 27\"", new BigDecimal("399.99")));
+        // 50K users — без индекса на email → seq scan = медленный поиск
+        for (int i = 1; i <= 50_000; i++) {
+            User user = userRepository.save(new User("User-" + i, "user" + i + "@example.com"));
+            if (i <= 100) { // orders only for first 100 users
+                orderRepository.save(new Order(user, "Product-" + (i % 10), BigDecimal.valueOf(i * 10)));
+            }
+            if (i % 10_000 == 0) log.info("Seeded {} users...", i);
+        }
 
-        log.info("Seeded 5 users, 5 products, 5 orders");
+        log.info("Seeded 50K users. Search by email will be SLOW without index.");
     }
 }
