@@ -35,8 +35,8 @@ server:
   port: 8080
   tomcat:
     threads:
-      max: 200
-      min-spare: 10
+      max: 10
+      min-spare: 5
 
 logging:
   level:

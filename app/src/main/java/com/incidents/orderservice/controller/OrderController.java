@@ -1,6 +1,7 @@
 package com.incidents.orderservice.controller;
 
 import com.incidents.orderservice.entity.Order;
+import com.incidents.orderservice.service.EnrichmentService;
 import com.incidents.orderservice.service.OrderService;
 import com.incidents.orderservice.service.ReportService;
 import org.springframework.http.ResponseEntity;
@@ -16,10 +17,12 @@ public class OrderController {
 
     private final OrderService orderService;
     private final ReportService reportService;
+    private final EnrichmentService enrichmentService;
 
-    public OrderController(OrderService orderService, ReportService reportService) {
+    public OrderController(OrderService orderService, ReportService reportService, EnrichmentService enrichmentService) {
         this.orderService = orderService;
         this.reportService = reportService;
+        this.enrichmentService = enrichmentService;
     }
 
     @PostMapping("/orders")
@@ -50,6 +53,13 @@ public class OrderController {
     @GetMapping("/reports/users")
     public List<Map<String, Object>> userReport() {
         return reportService.generateUserReport();
+    }
+
+    @GetMapping("/orders/{id}/enriched")
+    public Map<String, Object> getEnrichedOrder(@PathVariable Long id) {
+        Order order = orderService.getOrder(id);
+        String enrichment = enrichmentService.enrichOrder(id);
+        return Map.of("order", order, "enrichment", enrichment);
     }
 
     @GetMapping("/health")
