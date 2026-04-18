@@ -1,0 +1,21 @@
+# Java
+target/
+*.class
+*.jar
+!app/pom.xml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Docker
+pgdata/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & dumps
+*.hprof
+gc.log*
